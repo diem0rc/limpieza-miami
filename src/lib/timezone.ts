@@ -51,3 +51,29 @@ export function businessSlotInstant(dateKey: string, hour: number): number {
   const offset = zoneOffsetMs(BUSINESS_TIME_ZONE, new Date(naive));
   return naive - offset;
 }
+
+/**
+ * La fecha de hoy en la zona del negocio, como `YYYY-MM-DD`.
+ *
+ * Necesaria para filtrar "de hoy en adelante" contra la columna `date`, que
+ * guarda la fecha tal cual la eligió el cliente en Miami. Usar la fecha del
+ * servidor fallaría cada noche: en Vercel corre en UTC, y a las 8 de la
+ * tarde en Miami allá ya es el día siguiente, así que el trabajo de esa
+ * misma tarde desaparecería de la lista.
+ *
+ * Se arma con `formatToParts` en vez de depender de que una configuración
+ * regional concreta devuelva el formato ISO.
+ */
+export function businessToday(now: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: BUSINESS_TIME_ZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(now);
+
+  const get = (type: string) =>
+    parts.find((p) => p.type === type)?.value ?? "01";
+
+  return `${get("year")}-${get("month")}-${get("day")}`;
+}

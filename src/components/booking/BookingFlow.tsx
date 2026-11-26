@@ -16,6 +16,7 @@ import ServiceStep from "@/components/booking/steps/ServiceStep";
 import SizeStep from "@/components/booking/steps/SizeStep";
 import RoomsStep from "@/components/booking/steps/RoomsStep";
 import LevelStep from "@/components/booking/steps/LevelStep";
+import DirtStep from "@/components/booking/steps/DirtStep";
 import PetsStep from "@/components/booking/steps/PetsStep";
 import AddonsStep from "@/components/booking/steps/AddonsStep";
 import FrequencyStep from "@/components/booking/steps/FrequencyStep";
@@ -117,6 +118,8 @@ function Step({
       return <RoomsStep />;
     case "level":
       return <LevelStep />;
+    case "dirt":
+      return <DirtStep />;
     case "pets":
       return <PetsStep />;
     case "addons":

@@ -1,11 +1,18 @@
 import {
   ADDONS,
+  BATH_SURCHARGE_FOR,
   BOOKING_POLICY,
+  DIRT_LEVEL_FOR,
   FLOW_RULES,
   FREQUENCY_AVAILABLE_FOR,
   type AddonId,
 } from "@/config/pricing.config";
-import { calculatePrice, type BookingSelection, type PriceBreakdown } from "@/config/pricing";
+import {
+  calculatePrice,
+  clampDirt,
+  type BookingSelection,
+  type PriceBreakdown,
+} from "@/config/pricing";
 import {
   CLEANING_LEVELS,
   FREQUENCIES,
@@ -86,6 +93,13 @@ export function parseBookingPayload(raw: unknown): Result {
     return { ok: false, error: "invalidSelection" };
   }
 
+  // Los contadores se leen ANTES de armar la selección porque ya no son
+  // informativos: los baños entran en el precio. Un valor fuera de rango se
+  // normaliza a 0 en vez de rechazar la reserva — `counter` ya acota.
+  const bedrooms = counter(raw.bedrooms, 10);
+  const fullBaths = counter(raw.fullBaths, 10);
+  const halfBaths = counter(raw.halfBaths, 5);
+
   const addons = Array.isArray(raw.addons)
     ? (raw.addons.filter(
         (a): a is AddonId => typeof a === "string" && ADDON_IDS.has(a),
@@ -100,6 +114,14 @@ export function parseBookingPayload(raw: unknown): Result {
     sizeTier: usesBedrooms ? sizeTier : undefined,
     sqftTier: usesBedrooms ? undefined : sqftTier,
     cleaningLevel: hasLevel ? cleaningLevel : undefined,
+    // Mismo criterio que con el resto: al motor solo llega lo que ESTE
+    // servicio admite. Si mañana se activa el recargo por baños en Airbnb,
+    // basta con añadirlo a BATH_SURCHARGE_FOR y esto lo sigue solo.
+    fullBaths: BATH_SURCHARGE_FOR.includes(serviceType) ? fullBaths : undefined,
+    halfBaths: BATH_SURCHARGE_FOR.includes(serviceType) ? halfBaths : undefined,
+    dirtLevel: DIRT_LEVEL_FOR.includes(serviceType)
+      ? clampDirt(typeof raw.dirtLevel === "number" ? raw.dirtLevel : undefined)
+      : undefined,
     pets: asksPets ? pets : undefined,
     addons,
     frequency: allowsFrequency ? frequency : undefined,
@@ -142,9 +164,9 @@ export function parseBookingPayload(raw: unknown): Result {
     value: {
       selection,
       price: calculatePrice(selection),
-      bedrooms: counter(raw.bedrooms, 10),
-      fullBaths: counter(raw.fullBaths, 10),
-      halfBaths: counter(raw.halfBaths, 5),
+      bedrooms,
+      fullBaths,
+      halfBaths,
       date,
       time,
       contact,

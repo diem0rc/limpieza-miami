@@ -28,12 +28,34 @@ export default function PriceBar({
       <Container className="py-4">
         {showPrice && price && (
           <div className="mb-3 flex items-baseline justify-between gap-4">
-            <span className="text-small text-text-muted">{t("estimate")}</span>
+            <span className="text-small text-text-muted">
+              {price.recurringTotal !== null
+                ? t("estimateFirstVisit")
+                : t("estimate")}
+            </span>
+
+            {/*
+              El precio de lista tachado al lado del que se paga. Solo se
+              tacha si de verdad se paga menos: el mínimo global puede
+              absorber el descuento en un trabajo pequeño, y un tachado igual
+              o menor al precio real se lee al revés.
+
+              Todo el bloque va dentro del mismo `aria-live`: si solo lo
+              llevara el total, un lector de pantalla cantaría el número
+              nuevo sin decir que hay un precio de lista al lado.
+            */}
             <span
               aria-live="polite"
-              className="text-h2 font-black tabular-nums text-accent"
+              className="flex items-baseline gap-2 tabular-nums"
             >
-              {formatMoney(price.total, locale)}
+              {price.listTotal > price.total && (
+                <span className="text-body text-text-faint line-through">
+                  {formatMoney(price.listTotal, locale)}
+                </span>
+              )}
+              <span className="text-h2 font-black text-accent">
+                {formatMoney(price.total, locale)}
+              </span>
             </span>
           </div>
         )}

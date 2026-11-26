@@ -73,6 +73,7 @@ export async function POST(request: Request) {
     bedrooms: booking.bedrooms,
     full_baths: booking.fullBaths,
     half_baths: booking.halfBaths,
+    dirt_level: price.dirtBand ? price.dirtLevel : null,
     date: booking.date,
     time: booking.time,
     when_label: when,
@@ -84,6 +85,19 @@ export async function POST(request: Request) {
     locale,
     total_price: price.total,
     total_cents: Math.round(price.total * 100),
+    // El total ANTES del recargo por suciedad. Es lo que permite que la
+    // limpiadora corrija el nivel el día del trabajo y el total se recalcule
+    // solo con la nueva tasa, sin volver a pasar por la tabla de precios:
+    // así un cambio futuro de tarifas no puede mover el precio de una
+    // reserva ya hecha.
+    base_cents: Math.round(price.listSubtotal * (1 - price.promoRate) * 100),
+    // Lo que costará cada visita siguiente de un plan. Null en las de una
+    // sola vez. Hoy nadie lo cobra automáticamente — se guarda para que el
+    // negocio sepa a cuánto va la próxima sin recalcular nada a mano.
+    recurring_cents:
+      price.recurringTotal !== null
+        ? Math.round(price.recurringTotal * 100)
+        : null,
   });
 
   if (error) {

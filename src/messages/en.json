@@ -90,6 +90,7 @@
     "frequencyTitle": "Recurring discounts",
     "frequencyBody": "Book recurring service and the discount applies automatically to every visit.",
     "residentialTitle": "Residential",
+    "residentialNote": "List price struck through, promotional price next to it. Includes one full bathroom: each extra bathroom adds to the price, and the booking tool works it out with you.",
     "columnSize": "Size",
     "columnStandard": "Standard",
     "columnDeep": "Deep",
@@ -216,6 +217,7 @@
     "next": "Next",
     "back": "Back",
     "estimate": "Your estimate",
+    "estimateFirstVisit": "First visit",
     "recalculating": "Calculating…",
     "optional": "Optional",
     "selectToContinue": "Pick an option to continue",
@@ -233,9 +235,9 @@
     },
 
     "rooms": {
-      "title": "Tell us about the rooms",
-      "subtitle": "This tells us how much crew and time to bring. It doesn't change the price.",
-      "bedrooms": "Bedrooms",
+      "title": "How many bathrooms?",
+      "subtitle": "The first one is already in the price. Each extra bathroom adds to it.",
+      "subtitleNoPrice": "This tells us how much crew and time to bring.",
       "fullBaths": "Full bathrooms",
       "halfBaths": "Half bathrooms",
       "decrease": "Remove one",
@@ -287,14 +289,29 @@
 
     "frequency": {
       "title": "How often do you need it?",
-      "subtitle": "The discount applies to every visit, and you can cancel anytime.",
+      "subtitle": "On a plan, the first visit is a deep clean and the following ones are upkeep. You can cancel anytime.",
       "once": "One time only",
       "weekly": "Every week",
-      "weeklyNote": "The discount stays the same",
       "biweekly": "Every two weeks",
       "monthly": "Once a month",
-      "discount": "−{percent}%",
-      "noDiscount": "No discount"
+      "discount": "−{percent}% extra",
+      "firstVisitNote": "The first visit is a deep clean.",
+      "firstVisitLabel": "first visit",
+      "thenEachVisit": "Then {amount} per visit"
+    },
+
+    "dirt": {
+      "title": "From 1 to 10, how dirty is the place?",
+      "subtitle": "Be honest: it lets us bring the right crew and avoids surprises on the day.",
+      "bands": {
+        "ordenado": "Tidy, just dust and normal use. Cleaned less than a month ago.",
+        "uso_diario": "Daily use: some grease in the kitchen and light stains in the bathrooms.",
+        "acumulado": "Built-up grease, limescale in the bathrooms or pet hair. Over 2 months without a deep clean.",
+        "fuerte": "Heavy build-up and tough stains. A long time without cleaning."
+      },
+      "surcharge": "+{percent}% for dirt",
+      "noSurcharge": "No surcharge",
+      "photoNotice": "We'll message you to confirm with a few photos before the cleaning."
     },
 
     "schedule": {
@@ -335,18 +352,25 @@
       "service": "Service",
       "size": "Size",
       "level": "Level",
-      "rooms": "Rooms",
-      "roomsValue": "{bedrooms} bd · {fullBaths} ba · {halfBaths} half",
+      "rooms": "Bathrooms",
+      "roomsValue": "{fullBaths} full · {halfBaths} half",
+      "dirt": "Dirt level",
+      "dirtValue": "{level} of 10",
       "pets": "Pets",
       "when": "Date and time",
       "where": "Address",
       "who": "Contact",
       "base": "Base price",
+      "bathSurcharge": "Extra bathrooms",
       "petSurcharge": "Pet surcharge",
       "subtotal": "Subtotal",
-      "discount": "Frequency discount ({percent}%)",
+      "dirtSurcharge": "Dirt surcharge ({percent}%)",
+      "promo": "Launch promotion ({percent}%)",
       "minimumNote": "The {amount} service minimum was applied.",
       "total": "Total",
+      "totalFirstVisit": "First visit total",
+      "totalRecurring": "Each following visit",
+      "planNote": "Following visits are scheduled and charged one at a time, just like this one. No card is stored.",
       "confirm": "Confirm booking",
       "submitting": "Confirming…",
       "paymentNotice": "Nothing is charged now. We'll send a payment link for the total once the job is done.",

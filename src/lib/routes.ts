@@ -12,6 +12,8 @@ export const ROUTES = {
   policies: "/politicas",
   booking: "/reservar",
   bookingConfirmation: "/reservar/confirmacion",
+  /** Pantalla de la limpiadora, con PIN. No aparece en ningún menú. */
+  cleaner: "/trabajo",
 } as const;
 
 /** Enlaces del menú principal. `key` apunta al namespace `nav` de los mensajes. */

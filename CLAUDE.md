@@ -45,8 +45,16 @@ Esto ya pasó de verdad, dos veces, y ambas veces fue lo correcto:
   logo, paleta) — ver la entrada 10 de decisiones. Ya no es idéntico al
   placeholder original ni tiene sentido que lo sea.
 
-`pricing.ts` (el motor: `calculatePrice()`, `getStepsFor()`) es el que de
-verdad no se toca — es lógica pura, no datos, y sigue intacto.
+`pricing.ts` (el motor: `calculatePrice()`, `getStepsFor()`) estuvo intacto
+hasta la fase 8, cuando el negocio pidió tres cosas que ningún valor de
+`pricing.config.ts` podía dar: que los baños cambien el precio, un recargo
+por nivel de suciedad y que un plan tenga dos precios (primera visita y
+visitas siguientes). Eso son dimensiones nuevas, no números nuevos, así que
+**se preguntó antes de tocarlo** —que es exactamente lo que esta regla
+manda— y el usuario lo aprobó. Ver la entrada 24.
+La regla sigue en pie: un cambio de precio, de color o de porcentaje se hace
+en el config. Tocar `pricing.ts` solo se justifica cuando hace falta un
+CONCEPTO que no existe, y se pregunta antes.
 
 **Lo que nunca se hace** es reescribir la ESTRUCTURA de `pricing.config.ts` o
 `brand.config.ts`, ni hardcodear en un componente lo que debería venir de
@@ -622,10 +630,96 @@ valor de `pricing.config.ts` — pregunta antes: eso sí sería nuevo.
     afecta al sitio — la fila ya no existe, así que ninguna página la
     enlaza.
 
+24. **Fase 8: las tablas de precios son PRECIOS DE LISTA y el cliente paga
+    lista × (1 − `PROMO_DISCOUNT`).** Antes el 20% de lanzamiento era el
+    descuento de `FREQUENCY_DISCOUNT.once`; ahora es un concepto propio
+    (`PROMO_DISCOUNT`) y `once` vale 0. No es cosmético: el sitio enseña el
+    precio de lista **tachado** al lado del que se paga, y para que la
+    insignia "−20%" del hero siga siendo literalmente cierta el tachado
+    tiene que ser lista = pagado ÷ 0,8 (×1,25), no pagado ×1,20 — con ×1,20
+    el descuento real sería 16,7%. Se descartó ×1,20 por eso.
+    **El tachado tiene que ser un precio real**, el que se cobrará el día
+    que `PROMO_DISCOUNT` pase a 0. Un "precio anterior" que nunca se cobró
+    es publicidad engañosa (FTC, 16 CFR Part 233) — el mismo criterio con el
+    que está montado el sistema de reseñas. Terminar la promoción es poner
+    ese número en 0 y quitar la insignia; los precios de lista pasan a ser
+    los reales y nada más cambia.
+    **`PROMO_FOR` existe para no regalar un 20%.** Alcanza a residencial,
+    Airbnb y comercial: exactamente los mismos que ya tenían el viejo
+    descuento de `once`. Mudanza y post-construcción nunca tuvieron ninguno,
+    y meterlos ahí les bajaría el precio un 20% sin que nadie lo decidiera.
+    **El ancla del negocio es el apartamento 2 habitaciones / 2 baños**:
+    $220 estándar, $252 profunda, lista $275 / $315. Todos los demás tamaños
+    salen de subir el 2x2 en la misma proporción ($156 → $220, ×1,410 sobre
+    lo que veía el cliente) y la profunda de ×1,145 sobre la estándar.
+    **Los baños cambian el precio, y ese era el bug reportado.** La tabla
+    incluye UN baño completo; cada uno de más suma (`BATH_SURCHARGE`, lista
+    $40 completo / $20 medio, y $46 / $23 en profunda para que el cociente
+    profunda-estándar no se tuerza). El contador de habitaciones del paso de
+    espacios **se quitó**: duplicaba y contradecía la tarjeta de tamaño, que
+    es la que fija el precio. Las habitaciones se siguen guardando en la
+    reserva, derivadas del tramo. `BATH_SURCHARGE_FOR` hoy es solo
+    residencial: Airbnb y mudanza están pendientes de revisar tarifas con el
+    negocio, y añadirles un recargo las cambiaría sin aprobación.
+    **El nivel de suciedad (1–10) vive en `DIRT_BANDS`**, donde cada tramo
+    lleva JUNTOS su descripción y su recargo (0 / 0 / +20% / +40%). Están en
+    la misma estructura a propósito: separados en dos tablas es como se
+    desincronizan lo que se le dice al cliente y lo que se le cobra. El
+    recargo se aplica a la limpieza única o a la PRIMERA visita de un plan,
+    nunca a las de mantenimiento — una visita recurrente llega a un lugar
+    que ya se limpió.
+    **Un plan son dos precios.** La primera visita es profunda a precio
+    completo; las siguientes son estándar con el descuento del plan (−20 /
+    −15 / −10%). Las dos cifras se enseñan antes de elegir, en las tarjetas
+    de frecuencia y en el resumen: enseñar solo la barata sería vender algo
+    que no es.
+    **Todo lo que se cobra se redondea al DÓLAR ENTERO** (`dollars()` en
+    pricing.ts), una sola vez y al final. Los totales con centavos ($214,40)
+    se leían como un error de cálculo. El desglose de la pantalla de pago
+    deriva sus líneas RESTANDO totales ya redondeados, no recalculando
+    porcentajes por separado: así las líneas siempre suman el total exacto.
+    **Las reservas viejas no se recalculan jamás.** `base_cents` guarda lo
+    que costaba el trabajo sin recargo por suciedad, congelado el día de la
+    reserva; corregir el nivel después multiplica ESE número, nunca vuelve a
+    pasar por la tabla de precios. Las reservas anteriores a la fase 8 no
+    tienen `base_cents` y por eso su precio no se puede tocar desde la
+    pantalla de la limpiadora (responde 409) — era el requisito explícito:
+    "las dos clientas a $156 no deben cambiar".
+
+25. **`/trabajo` es la pantalla de la limpiadora, con PIN, y es una
+    credencial distinta de la del dueño a propósito.** `/admin/reservas` usa
+    la cuenta de Supabase del dueño y lo ve todo: precios de todas las
+    reservas, correos, reseñas, links de pago. Darle esa contraseña a quien
+    va a limpiar sería darle el negocio. Esta pantalla solo muestra los
+    trabajos en estado `reservado` de hoy en adelante y solo deja hacer dos
+    cosas: corregir el nivel de suciedad y marcar el trabajo como hecho.
+    El `select` de `/api/cleaner/bookings` es la lista completa de lo que
+    puede ver — no incluye correo del cliente, ni link de pago, ni nada de
+    las reservas ya cobradas. Si hace falta un dato más se añade ahí a
+    conciencia; lo que no vale es mandar la fila entera y filtrar en el
+    navegador, porque el dato viaja igual.
+    **`CLEANER_PIN` exige 10 caracteres como mínimo y, si falta o es corto,
+    NADIE entra** (la ruta responde 503). En funciones sin estado compartido
+    no hay forma honesta de limitar los intentos —dos peticiones caen en dos
+    instancias que no se conocen—, así que la defensa es que adivinar no
+    valga la pena: un PIN de 4 dígitos son 10.000 combinaciones. La
+    comparación es `timingSafeEqual`.
+    Son dos rutas de "marcar completado" (la del panel y la del PIN) y no
+    una compartida porque la autorización es justo lo que las distingue:
+    separadas, un cambio en la del dueño no puede abrirle la puerta a la del
+    PIN por descuido.
+    El cobro **no** cambió de manos: sigue siendo el dueño quien genera y
+    manda el link desde su panel, y el link usa `total_cents`, que ya trae
+    el ajuste de suciedad. Ver la entrada 8 — automatizar el cobro sigue sin
+    tener sentido porque el sistema no sabe por sí solo si el trabajo quedó
+    bien.
+
 # Estado real de la infraestructura
 
 - **Hay base de datos: Supabase.** Cuatro tablas: `bookings` (fase 6, entrada
-  17 de decisiones), `review_invites` + `reviews` (fase 7, entrada 21) y
+  17 de decisiones; en la fase 8 ganó `dirt_level`, `base_cents` y
+  `recurring_cents`, las tres NULLABLE para que las reservas viejas
+  conserven su precio), `review_invites` + `reviews` (fase 7, entrada 21) y
   `review_photos` (fotos del trabajo, entrada 23). Las cuatro con RLS activo
   y **sin políticas** — todo el acceso pasa por el servidor con la clave
   "secret", el navegador nunca las toca. Hay además un bucket de Storage
@@ -634,7 +728,8 @@ valor de `pricing.config.ts` — pregunta antes: eso sí sería nuevo.
   cuál: el `create table bookings` original **no** está en el repo (se corrió
   a mano en el SQL Editor del dashboard), pero el de la fase 7 **sí**, en
   `supabase/sql/2026-11-fase7-resenas.sql`, igual que el de las fotos en
-  `supabase/sql/2026-11-fotos-de-resenas.sql`. Los dos llevan en comentarios
+  `supabase/sql/2026-11-fotos-de-resenas.sql` y el de la fase 8 en
+  `supabase/sql/2026-11-fase8-suciedad.sql`. Los dos llevan en comentarios
   el porqué de cada columna. Para una columna nueva: un `alter table` en el
   SQL Editor, y si toca las tablas de reseñas, añadirlo también a esos
   archivos.
@@ -661,6 +756,10 @@ valor de `pricing.config.ts` — pregunta antes: eso sí sería nuevo.
   de Resend y con una reserva real en producción cuyo correo llegó a esa
   dirección. Ya no hay ninguna restricción pendiente sobre a quién le puede
   llegar un correo.
+- **`CLEANER_PIN` es la credencial de `/trabajo`** (entrada 25). Mínimo 10
+  caracteres; si falta en un entorno, esa pantalla sencillamente no funciona
+  ahí y nadie entra. El valor de `.env.local` es solo para probar en local:
+  el de Vercel lo pone el dueño y es el que se le da a la limpiadora.
 - **Stripe, Supabase y el panel interno tienen claves reales configuradas**,
   tanto en `.env.local` como en Vercel (producción): `STRIPE_SECRET_KEY`
   (**en Vercel está en modo VIVO, `sk_live_...`: mueve dinero real** — esto

@@ -10,6 +10,8 @@ import {
 } from "react";
 import {
   ADDONS,
+  DIRT_LEVEL,
+  DIRT_LEVEL_FOR,
   FLOW_RULES,
   FREQUENCY_AVAILABLE_FOR,
   type AddonId,
@@ -49,10 +51,17 @@ export interface BookingState {
   serviceType?: ServiceType;
   sizeTier?: SizeTier;
   sqftTier?: SqftTier;
-  /** Contadores informativos: no entran en el cálculo de precio. */
+  /**
+   * Lo decide el tramo de tamaño, no el cliente: el contador que había acá
+   * se quitó porque decía una cosa y el precio cobraba otra. Se sigue
+   * guardando en la reserva para que el equipo sepa qué va a encontrar.
+   */
   bedrooms: number;
+  /** Estos SÍ cambian el precio (ver BATH_SURCHARGE). */
   fullBaths: number;
   halfBaths: number;
+  /** 1–10. Ver DIRT_BANDS en pricing.config.ts. */
+  dirtLevel: number;
   cleaningLevel?: CleaningLevel;
   pets?: PetsOption;
   addons: AddonId[];
@@ -71,6 +80,7 @@ const INITIAL_STATE: BookingState = {
   bedrooms: 1,
   fullBaths: 1,
   halfBaths: 0,
+  dirtLevel: DIRT_LEVEL.default,
   addons: [],
   contact: EMPTY_CONTACT,
   stepIndex: 0,
@@ -114,6 +124,7 @@ type Action =
   | { type: "setSizeTier"; value: SizeTier }
   | { type: "setSqftTier"; value: SqftTier }
   | { type: "setRoom"; field: RoomField; delta: number }
+  | { type: "setDirt"; value: number }
   | { type: "setLevel"; value: CleaningLevel }
   | { type: "setPets"; value: PetsOption }
   | { type: "toggleAddon"; value: AddonId }
@@ -160,6 +171,9 @@ function applyServiceChange(
     pets: FLOW_RULES.asksAboutPets.includes(serviceType)
       ? state.pets
       : undefined,
+    dirtLevel: DIRT_LEVEL_FOR.includes(serviceType)
+      ? state.dirtLevel
+      : INITIAL_STATE.dirtLevel,
     addons: state.addons.filter((id) => available.has(id)),
     frequency: FREQUENCY_AVAILABLE_FOR.includes(serviceType)
       ? state.frequency
@@ -203,6 +217,11 @@ function reducer(state: BookingState, action: Action): BookingState {
       const { min, max } = ROOM_LIMITS[action.field];
       const next = Math.min(max, Math.max(min, state[action.field] + action.delta));
       return { ...state, [action.field]: next };
+    }
+
+    case "setDirt": {
+      const { min, max } = DIRT_LEVEL;
+      return { ...state, dirtLevel: Math.min(max, Math.max(min, action.value)) };
     }
 
     case "setLevel":
@@ -275,6 +294,9 @@ export function selectionOf(state: BookingState): BookingSelection | null {
     sizeTier: state.sizeTier,
     sqftTier: state.sqftTier,
     cleaningLevel: state.cleaningLevel,
+    fullBaths: state.fullBaths,
+    halfBaths: state.halfBaths,
+    dirtLevel: state.dirtLevel,
     pets: state.pets,
     addons: state.addons,
     frequency: state.frequency,
@@ -301,8 +323,9 @@ function canAdvanceFrom(step: StepId, state: BookingState): boolean {
       return Boolean(state.date && state.time);
     case "contact":
       return isContactValid(state.contact);
-    // `rooms` trae valores por defecto y `addons` es opcional.
+    // `rooms` y `dirt` traen valores por defecto; `addons` es opcional.
     case "rooms":
+    case "dirt":
     case "addons":
     case "payment":
       return true;

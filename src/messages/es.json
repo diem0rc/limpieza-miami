@@ -90,6 +90,7 @@
     "frequencyTitle": "Descuentos por frecuencia",
     "frequencyBody": "Si contratas servicio recurrente, el descuento se aplica automáticamente en cada visita.",
     "residentialTitle": "Residencial",
+    "residentialNote": "Precio de lista tachado y precio con la promoción al lado. Incluye un baño completo: cada baño de más suma, y el configurador lo calcula contigo.",
     "columnSize": "Tamaño",
     "columnStandard": "Estándar",
     "columnDeep": "Profunda",
@@ -216,6 +217,7 @@
     "next": "Siguiente",
     "back": "Atrás",
     "estimate": "Tu estimado",
+    "estimateFirstVisit": "Primera visita",
     "recalculating": "Calculando…",
     "optional": "Opcional",
     "selectToContinue": "Elige una opción para continuar",
@@ -233,9 +235,9 @@
     },
 
     "rooms": {
-      "title": "Cuéntanos de los espacios",
-      "subtitle": "Esto nos dice cuánto equipo y tiempo llevar. No cambia el precio.",
-      "bedrooms": "Habitaciones",
+      "title": "¿Cuántos baños tiene?",
+      "subtitle": "El primero ya está incluido en el precio. Cada baño de más suma.",
+      "subtitleNoPrice": "Esto nos dice cuánto equipo y tiempo llevar.",
       "fullBaths": "Baños completos",
       "halfBaths": "Medios baños",
       "decrease": "Quitar uno",
@@ -287,14 +289,29 @@
 
     "frequency": {
       "title": "¿Cada cuánto lo necesitas?",
-      "subtitle": "El descuento se aplica a cada visita, y puedes cancelar cuando quieras.",
+      "subtitle": "En los planes, la primera visita es una limpieza profunda y las siguientes son de mantenimiento. Puedes cancelar cuando quieras.",
       "once": "Una sola vez",
       "weekly": "Cada semana",
-      "weeklyNote": "Se mantiene el descuento",
       "biweekly": "Cada dos semanas",
       "monthly": "Una vez al mes",
-      "discount": "−{percent}%",
-      "noDiscount": "Sin descuento"
+      "discount": "−{percent}% extra",
+      "firstVisitNote": "La primera visita es una limpieza profunda.",
+      "firstVisitLabel": "primera visita",
+      "thenEachVisit": "Luego {amount} cada visita"
+    },
+
+    "dirt": {
+      "title": "Del 1 al 10, ¿qué tan sucio está el lugar?",
+      "subtitle": "Sé honesto: así llevamos el equipo adecuado y no hay sorpresas el día del servicio.",
+      "bands": {
+        "ordenado": "Ordenado, solo polvo y uso normal. Limpiado hace menos de un mes.",
+        "uso_diario": "Uso diario: algo de grasa en la cocina y manchas leves en los baños.",
+        "acumulado": "Grasa acumulada, sarro en los baños o pelos de mascota. Más de 2 meses sin limpieza a fondo.",
+        "fuerte": "Acumulación fuerte y manchas difíciles. Mucho tiempo sin limpiar."
+      },
+      "surcharge": "+{percent}% por suciedad",
+      "noSurcharge": "Sin recargo",
+      "photoNotice": "Te escribiremos para confirmar con unas fotos antes de la limpieza."
     },
 
     "schedule": {
@@ -335,18 +352,25 @@
       "service": "Servicio",
       "size": "Tamaño",
       "level": "Nivel",
-      "rooms": "Espacios",
-      "roomsValue": "{bedrooms} hab · {fullBaths} baños · {halfBaths} medios",
+      "rooms": "Baños",
+      "roomsValue": "{fullBaths} completos · {halfBaths} medios",
+      "dirt": "Nivel de suciedad",
+      "dirtValue": "{level} de 10",
       "pets": "Mascotas",
       "when": "Fecha y hora",
       "where": "Dirección",
       "who": "Contacto",
       "base": "Precio base",
+      "bathSurcharge": "Baños adicionales",
       "petSurcharge": "Recargo por mascotas",
       "subtotal": "Subtotal",
-      "discount": "Descuento por frecuencia ({percent}%)",
+      "dirtSurcharge": "Recargo por suciedad ({percent}%)",
+      "promo": "Promoción de lanzamiento ({percent}%)",
       "minimumNote": "Se aplicó el mínimo de {amount} por servicio.",
       "total": "Total",
+      "totalFirstVisit": "Total primera visita",
+      "totalRecurring": "Cada visita siguiente",
+      "planNote": "Las visitas siguientes se agendan y se cobran una por una, igual que esta. No se guarda ninguna tarjeta.",
       "confirm": "Confirmar reserva",
       "submitting": "Confirmando…",
       "paymentNotice": "No se cobra nada ahora. Te enviaremos un link de pago por el total cuando el servicio esté hecho.",

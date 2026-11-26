@@ -9,6 +9,7 @@ import {
   SQFT_PRICING,
   type Frequency,
 } from "@/config/pricing.config";
+import { promoPrice } from "@/config/pricing";
 import { SIZE_TIERS } from "@/lib/booking-options";
 import { formatMoney } from "@/lib/format";
 import { ROUTES } from "@/lib/routes";
@@ -43,6 +44,26 @@ function Pricing({ locale }: { locale: string }) {
   const tAddons = useTranslations("addons");
   const tFreq = useTranslations("booking.frequency");
   const money = (n: number) => formatMoney(n, locale);
+
+  /**
+   * Precio de lista tachado + precio con promoción.
+   *
+   * El tachado es un precio real: es exactamente lo que se cobrará el día
+   * que la promoción termine (PROMO_DISCOUNT a 0), no un número inflado
+   * para que el descuento parezca mayor. Y el de al lado sale de
+   * `promoPrice()`, el mismo cálculo que usa el configurador, para que la
+   * tabla y lo que se cobra no puedan divergir.
+   */
+  const PriceCell = ({ list }: { list: number }) => (
+    <span className="flex items-baseline justify-end gap-2 tabular-nums">
+      <span className="text-small text-text-faint line-through">
+        {money(list)}
+      </span>
+      <span className="text-body font-semibold text-accent">
+        {money(promoPrice(list))}
+      </span>
+    </span>
+  );
 
   return (
     <Container className="py-16">
@@ -92,17 +113,20 @@ function Pricing({ locale }: { locale: string }) {
                 <td className="px-5 py-3 text-small text-text-muted">
                   {tSizes(tier)}
                 </td>
-                <td className="px-5 py-3 text-right text-body font-semibold">
-                  {money(BASE_PRICES.residencial_estandar[tier])}
+                <td className="px-5 py-3 text-right">
+                  <PriceCell list={BASE_PRICES.residencial_estandar[tier]} />
                 </td>
-                <td className="px-5 py-3 text-right text-body font-semibold text-accent">
-                  {money(BASE_PRICES.residencial_profunda[tier])}
+                <td className="px-5 py-3 text-right">
+                  <PriceCell list={BASE_PRICES.residencial_profunda[tier]} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="mt-3 max-w-2xl text-small text-text-faint">
+        {t("residentialNote")}
+      </p>
 
       {/* Por pie cuadrado */}
       <h2 className="mt-14 text-h2 font-bold tracking-tight">

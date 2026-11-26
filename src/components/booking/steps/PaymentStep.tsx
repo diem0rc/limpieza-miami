@@ -60,6 +60,7 @@ export default function PaymentStep() {
           pets: state.pets,
           addons: state.addons,
           frequency: state.frequency,
+          dirtLevel: state.dirtLevel,
           bedrooms: state.bedrooms,
           fullBaths: state.fullBaths,
           halfBaths: state.halfBaths,
@@ -128,11 +129,18 @@ export default function PaymentStep() {
     summary.push({
       label: t("rooms"),
       value: t("roomsValue", {
-        bedrooms: state.bedrooms,
         fullBaths: state.fullBaths,
         halfBaths: state.halfBaths,
       }),
       step: "rooms",
+    });
+  }
+
+  if (price.dirtBand) {
+    summary.push({
+      label: t("dirt"),
+      value: t("dirtValue", { level: price.dirtLevel }),
+      step: "dirt",
     });
   }
 
@@ -193,6 +201,13 @@ export default function PaymentStep() {
         <dl className="mt-4 flex flex-col gap-3">
           <Row label={t("base")} value={money(price.basePrice)} />
 
+          {price.bathSurcharge > 0 && (
+            <Row
+              label={t("bathSurcharge")}
+              value={`+ ${money(price.bathSurcharge)}`}
+            />
+          )}
+
           {price.petSurcharge > 0 && (
             <Row
               label={t("petSurcharge")}
@@ -209,15 +224,28 @@ export default function PaymentStep() {
           ))}
 
           <div className="border-t border-border pt-3">
-            <Row label={t("subtotal")} value={money(price.subtotal)} />
+            <Row label={t("subtotal")} value={money(price.listSubtotal)} />
           </div>
 
-          {price.discountAmount > 0 && (
+          {/* Las líneas se derivan RESTANDO los totales ya redondeados, no
+              recalculando los porcentajes por separado: así el desglose
+              siempre suma exactamente el total que se cobra, sin un centavo
+              suelto por el redondeo. */}
+          {price.dirtRate > 0 && (
             <Row
-              label={t("discount", {
-                percent: Math.round(price.discountRate * 100),
+              label={t("dirtSurcharge", {
+                percent: Math.round(price.dirtRate * 100),
               })}
-              value={`− ${money(price.discountAmount)}`}
+              value={`+ ${money(price.listTotal - price.listSubtotal)}`}
+            />
+          )}
+
+          {price.listTotal > price.total && (
+            <Row
+              label={t("promo", {
+                percent: Math.round(price.promoRate * 100),
+              })}
+              value={`− ${money(price.listTotal - price.total)}`}
               accent
             />
           )}
@@ -230,11 +258,40 @@ export default function PaymentStep() {
         )}
 
         <div className="mt-5 flex items-baseline justify-between border-t border-border pt-5">
-          <span className="text-h3 font-semibold">{t("total")}</span>
-          <span className="text-h2 font-black tabular-nums text-accent">
-            {money(price.total)}
+          <span className="text-h3 font-semibold">
+            {price.recurringTotal !== null ? t("totalFirstVisit") : t("total")}
+          </span>
+          <span className="flex items-baseline gap-2">
+            {price.listTotal > price.total && (
+              <span className="text-body text-text-faint line-through tabular-nums">
+                {money(price.listTotal)}
+              </span>
+            )}
+            <span className="text-h2 font-black tabular-nums text-accent">
+              {money(price.total)}
+            </span>
           </span>
         </div>
+
+        {/* Un plan son dos cifras. La segunda no se puede dejar para la
+            letra pequeña: es la que el cliente va a pagar todas las demás
+            veces. */}
+        {price.recurringTotal !== null && (
+          <div className="mt-3 flex items-baseline justify-between border-t border-border pt-3">
+            <span className="text-small text-text-muted">
+              {t("totalRecurring")}
+            </span>
+            <span className="text-body font-semibold tabular-nums text-text">
+              {money(price.recurringTotal)}
+            </span>
+          </div>
+        )}
+
+        {price.recurringTotal !== null && (
+          <p className="mt-3 text-small leading-relaxed text-text-muted">
+            {t("planNote")}
+          </p>
+        )}
       </section>
 
       {error && (
