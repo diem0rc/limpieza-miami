@@ -759,7 +759,13 @@ valor de `pricing.config.ts` — pregunta antes: eso sí sería nuevo.
 - **`CLEANER_PIN` es la credencial de `/trabajo`** (entrada 25). Mínimo 10
   caracteres; si falta en un entorno, esa pantalla sencillamente no funciona
   ahí y nadie entra. El valor de `.env.local` es solo para probar en local:
-  el de Vercel lo pone el dueño y es el que se le da a la limpiadora.
+  el de Vercel lo puso el dueño (tipo "Secret", solo Production) y es el que
+  se le da a la limpiadora — Claude no lo conoce ni debe pedirlo.
+  **Ya está configurado y probado en producción**: la API pasó de 503
+  `notConfigured` a 401 `unauthorized`, un PIN inventado del mismo largo se
+  rechaza, y el dueño entró con el suyo. Si algún día vuelve a dar 503, es
+  configuración: variable ausente, mal escrita, o de menos de 10 caracteres
+  — nunca un fallo de código.
 - **Stripe, Supabase y el panel interno tienen claves reales configuradas**,
   tanto en `.env.local` como en Vercel (producción): `STRIPE_SECRET_KEY`
   (**en Vercel está en modo VIVO, `sk_live_...`: mueve dinero real** — esto
