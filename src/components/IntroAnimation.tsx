@@ -110,7 +110,21 @@ export default function IntroAnimation() {
             de pantalla, con el alto siguiendo solo desde la proporción
             real del archivo (BrandMark ya declara 1288×864). */}
         <div className={styles.logoReveal}>
-          <BrandMark className="!h-auto !w-1/2" />
+          {/* La placa blanca no es decoración: el logo aparece encima del
+              video del hero, y sobre una sala con muebles claros sus letras
+              se perdían. Sobre blanco se leen siempre, pase lo que pase
+              detrás. Va en CSS y no horneada en el PNG para que el día que
+              llegue un logo mejor del diseñador no haya que rehacerla. */}
+          <div className={styles.logoPlate}>
+            {/* `max-w` es el tope de nitidez: por encima de ~680 px el
+                archivo de 1288 px empieza a estirarse en una pantalla
+                Retina. El óvalo blanco sigue creciendo con la pantalla; el
+                logo, no. */}
+            <BrandMark
+              className="!h-auto !w-full !max-w-[680px]"
+              sizes="(max-width: 980px) 72vw, 680px"
+            />
+          </div>
         </div>
         <div className={`${styles.spark} ${styles.spark1}`}>
           <svg width="60" height="60" viewBox="-30 -30 60 60">

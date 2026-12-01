@@ -234,6 +234,32 @@ valor de `pricing.config.ts` — pregunta antes: eso sí sería nuevo.
     ya renderizando, no una maqueta): `IntroAnimation` es una capa
     `position: fixed` que se agrega como hijo, no como wrapper — cubre lo
     que ya está montado debajo y se retira sola.
+    **El logo del final va sobre un óvalo blanco que se desvanece**, no
+    sobre un recuadro: encima del video del hero, un rectángulo de borde
+    nítido se lee como una tarjeta pegada. El degradado llega a blanco
+    sólido hasta el 78% del radio y el logo cabe entero dentro de esa zona
+    — por eso el relleno del óvalo es tan generoso. Si se reduce, las letras
+    caen en la parte que ya se transparenta y vuelven a competir con el
+    video. El transparente se escribe como blanco con alfa 0 (`color-mix`
+    con el propio token) y no como `transparent`, que es negro transparente
+    y ensucia el borde con un halo gris.
+    **Trampa de `next/image` que costó encontrar, y que vale para cualquier
+    logo grande del sitio:** `BrandMark` declara `width={161}` porque es lo
+    que mide en el header. Sin un `sizes`, Next arma el srcset solo con esas
+    medidas (256 y 384 px), así que al pintarlo a media pantalla el
+    navegador estiraba 384 px hasta más de 2000 en una pantalla Retina —
+    cinco veces — y el logo se veía borroso. Se ve en el propio `<img>`:
+    `currentSrc` traía `w=384`. Por eso `BrandMark` acepta `sizes` y la
+    intro se lo pasa. **El techo es el archivo**: `public/logo.png` mide
+    1288 px de ancho, así que el logo lleva `max-w` para no pasar de ~680 px
+    de CSS (1360 reales en Retina). Para mostrarlo más grande hace falta un
+    SVG o un PNG de más resolución, no más código.
+    Al verificar esto en el navegador: `naturalWidth` NO es el ancho del
+    archivo cuando el srcset usa descriptores `w` — el navegador lo corrige
+    por la densidad que calculó, así que puede decir 456 teniendo 1288 px
+    reales. Mirar `currentSrc`, o cargar esa misma URL en un `<img>` aparte.
+    Y para capturar el instante del logo, poner a cero `flashRing` además de
+    las otras capas: es un disco blanco enorme que lo tapa entero.
     Los colores de la animación (`IntroAnimation.module.css`) salen de
     `var(--brand-*)` como todo lo demás, con una excepción documentada:
     `COLORS.grime` (el beige "sucio") es un color que este proyecto añadió,

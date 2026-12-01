@@ -212,6 +212,47 @@
   animation: logoReveal 9.6s ease forwards;
 }
 
+/*
+ * El blanco que hace legible el logo sobre el video.
+ *
+ * NO es un rectángulo: es un óvalo de blanco que se desvanece hacia los
+ * bordes. Un recuadro de borde nítido encima del video se lee como una
+ * tarjeta pegada; desvanecido, el blanco parece parte de la escena y el
+ * video reaparece solo en los extremos.
+ *
+ * El degradado llega a blanco SÓLIDO hasta el 78% del radio, y el logo cabe
+ * entero dentro de esa zona — por eso el relleno es tan generoso. Si se
+ * reduce, las letras del logo caen en la parte que ya se está
+ * transparentando y vuelven a competir con el video.
+ *
+ * El transparente se escribe como blanco con alfa 0 (`color-mix` con el
+ * propio token), no como `transparent`: esa palabra es negro transparente y
+ * en un degradado ensucia el borde con un halo gris.
+ *
+ * El tope de nitidez no vive aquí sino en la propia imagen
+ * (`max-w` en IntroAnimation.tsx): el archivo del logo mide 1288 px de
+ * ancho, así que en una pantalla Retina (2 px reales por cada px de CSS)
+ * pintarlo a más de ~644 px ya es estirarlo. Poniendo el tope en la imagen
+ * y no en el óvalo, el halo puede crecer todo lo que haga falta sin
+ * arrastrar al logo con él.
+ */
+.logoPlate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(96%, 980px);
+  /* El mínimo de 56px es para el teléfono: con menos, el desvanecido
+     empieza casi pegado a las letras del logo y vuelve a competir con el
+     video justo donde se lee "Speed and Quality". */
+  padding: clamp(56px, 7vw, 120px);
+  background: radial-gradient(
+    ellipse closest-side at 50% 50%,
+    var(--brand-surface) 0%,
+    var(--brand-surface) 78%,
+    color-mix(in srgb, var(--brand-surface), transparent 100%) 100%
+  );
+}
+
 .spark {
   position: absolute;
   transform: translate(-50%, -50%) scale(0) rotate(0deg);
